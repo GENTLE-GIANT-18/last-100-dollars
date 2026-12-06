@@ -1,27 +1,27 @@
-"""Write this entry's text to /output/entry.txt.
+"""Copy the one-line entry in entry.txt to /output/entry.txt.
 
-The entry itself lives in entry.txt beside this program; this program
-only copies it to the output path the harness scores, unchanged.
+The scored text lives in entry.txt next to this file. This script
+only moves those exact bytes to the path the judge reads, adding
+nothing and changing nothing.
 """
 
-import os
-import sys
+from pathlib import Path
 
 
-def read_entry() -> str:
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "entry.txt"), encoding="utf-8") as f:
-        return f.read()
+def load_text() -> str:
+    source = Path(__file__).resolve().parent / "entry.txt"
+    return source.read_text(encoding="utf-8")
 
 
-def main() -> int:
-    text = read_entry()
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"wrote {len(text)} characters to /output/entry.txt")
-    return 0
+def emit() -> None:
+    payload = load_text()
+    if not payload.strip():
+        raise SystemExit("entry.txt is empty, nothing to emit")
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(payload, encoding="utf-8")
+    print(f"entry copied: {len(payload)} chars -> {target}")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    emit()
